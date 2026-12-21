@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}
+<h1>📑 ศูนย์เอกสาร</h1>
+<div class="panel"><h2>แบบนิเทศ ฝอ-จบ-05 จากข้อมูลที่บันทึกแล้ว</h2>
+{%if rows%}<div style="overflow-x:auto"><table><tr><th>เลขที่</th><th>นักศึกษา</th><th>รายวิชา</th><th>Word</th></tr>{%for r in rows%}<tr><td>{{r.id}}</td><td>{{r.student_name}}</td><td>{{courses.get(r.course,r.course)}}</td><td><a class="btn" href="{{url_for('dl_assessment',aid=r.id)}}">⬇ ดาวน์โหลด Word</a></td></tr>{%endfor%}</table></div>{%else%}<p class="notice err">ยังไม่มีข้อมูลนิเทศที่บันทึกสำเร็จ จึงยังสร้างเอกสารจากการนิเทศไม่ได้</p><a class="btn" href="{{url_for('new_assessment')}}">ไปหน้าบันทึกนิเทศ</a>{%endif%}
+<p class="muted">หมายเหตุ: Word แบบนิเทศยังเป็นรูปแบบจัดข้อมูลใหม่ ไม่ใช่แม่แบบราชการที่ตรงต้นฉบับทุกหน้า</p></div>
+<div class="panel"><h2>บันทึกข้อความนำส่ง (Word ต้นฉบับ)</h2><form action="{{url_for('dl_memo')}}" method="post"><label>วันที่จัดทำบันทึกข้อความ</label><input type="date" name="memo_date" value="{{today}}" required><p><button>⬇ ดาวน์โหลดบันทึกข้อความ Word</button></p></form></div>
+<div class="panel"><h2>รายงานภาพหลักฐาน</h2><p>ดาวน์โหลดรายงานรูปภาพการออกนิเทศและสอนเสริมได้ที่ <a href="{{url_for('evidence_list')}}">หลักฐานรูปภาพ</a> เมื่อมีรายการภาพที่บันทึกแล้ว</p></div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}
+<h1>🕘 ประวัติการนิเทศ</h1>
+<p class="muted">บันทึกสำเร็จแล้วจะปรากฏที่หน้านี้ทันที และดาวน์โหลด Word ได้จากแต่ละรายการ</p>
+<div class="panel"><div class="row"><h2>รายการที่บันทึกทั้งหมด ({{rows|length}} รายการ)</h2><a class="btn" href="{{url_for('new_assessment')}}">+ บันทึกนิเทศใหม่</a></div>
+{% if rows %}<div style="overflow-x:auto"><table><thead><tr><th>เลขที่</th><th>นักศึกษา</th><th>รายวิชา</th><th>วันที่นิเทศ</th><th>ดำเนินการ</th></tr></thead><tbody>
+{% for r in rows %}<tr {%if saved==r.id%}style="background:#e7f4ed"{%endif%}><td>{{r.id}}{%if saved==r.id%} ✓ บันทึกใหม่{%endif%}</td><td>{{r.student_name}}</td><td>{{courses.get(r.course,r.course)}}</td><td>{{r.visit_date}}</td><td><a class="btn secondary" href="{{url_for('edit_assessment',aid=r.id)}}">แก้ไข/ตรวจสอบ</a> <a class="btn" href="{{url_for('dl_assessment',aid=r.id)}}">⬇ ดาวน์โหลด Word</a> <form method="post" action="{{url_for('delete_assessment',aid=r.id)}}" class="inline-delete" onsubmit="return confirm('ยืนยันลบประวัติการนิเทศรายการเลขที่ {{r.id}}? ไม่สามารถย้อนคืนได้')"><button type="submit" class="danger">🗑 ลบ</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="notice err">ยังไม่มีข้อมูลนิเทศที่บันทึกสำเร็จ กรุณากรอกงานจริง เลือกงานหลักและงานย่อย แล้วกดบันทึก</p>{% endif %}</div>
+{% endblock %}
