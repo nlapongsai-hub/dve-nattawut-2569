@@ -1,6 +1,6 @@
 from pathlib import Path
 import json, sqlite3, re, io, uuid, datetime, os
-from flask import Flask, request, redirect, url_for, render_template, flash, send_file, abort, send_from_directory
+from flask import Flask, request, redirect, url_for, render_template, flash, send_file, abort, send_from_directory, session, render_template_string
 from werkzeug.utils import secure_filename
 from docx import Document
 from docx.shared import Cm, Pt, RGBColor
@@ -12,6 +12,50 @@ for d in (UP,OUT,DB.parent):d.mkdir(parents=True,exist_ok=True)
 app=Flask(__name__);app.secret_key=os.environ.get('DVE_SESSION_SECRET', 'development-local-only-CHANGE-ME')
 app.config['MAX_CONTENT_LENGTH']=24*1024*1024
 COURSES={'31401-2012':'ติดตามและประสานงานซัพพลายเชน','31401-2014':'การจัดการสินค้าห้องเย็น','31401-2016':'โครงงานด้านการจัดการโลจิสติกส์และซัพพลายเชน'}
+
+ACCESS_PASSWORD=os.environ.get('ACCESS_PASSWORD','dve2569')
+
+LOGIN_HTML="""
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เข้าสู่ระบบนิเทศ</title>
+<style>
+  body{font-family:sans-serif;background:#0f172a;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
+  .box{background:#fff;padding:2rem;border-radius:12px;width:90%;max-width:360px;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+  input,button{width:100%;padding:.75rem;margin-top:.75rem;border-radius:8px;box-sizing:border-box;font-size:1rem}
+  input{border:1px solid #cbd5e1} button{background:#1d4ed8;color:#fff;border:none;cursor:pointer;font-weight:bold}
+  .err{color:#dc2626;font-size:.9rem;margin-top:.5rem}
+</style></head><body>
+<form class="box" method="post">
+  <h3>ระบบนิเทศฝึกอาชีพ</h3>
+  <p>กรุณากรอกรหัสผ่านสำหรับครูฝึก/ครูนิเทศ</p>
+  <input type="password" name="password" placeholder="รหัสผ่านเข้าใช้งาน" required autofocus>
+  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+  <button type="submit">เข้าสู่ระบบ</button>
+</form></body></html>
+"""
+
+@app.before_request
+def require_login():
+ if request.endpoint in ('login','logout','static'):
+  return
+ if not session.get('logged_in'):
+  return redirect(url_for('login'))
+
+@app.route('/login', methods=['GET','POST'])
+def login():
+ error=None
+ if request.method=='POST':
+  if request.form.get('password')==ACCESS_PASSWORD:
+   session['logged_in']=True
+   return redirect(url_for('home'))
+  error='รหัสผ่านไม่ถูกต้อง'
+ return render_template_string(LOGIN_HTML,error=error)
+
+@app.route('/logout')
+def logout():
+ session.clear()
+ return redirect(url_for('login'))
 
 def db():
  c=sqlite3.connect(DB);c.row_factory=sqlite3.Row;return c
@@ -249,4 +293,6 @@ def dl_memo():
 @app.context_processor
 def inject():return {'today':datetime.date.today().isoformat()}
 setup()
-if __name__=='__main__':app.run(host='127.0.0.1',port=5000,debug=False)
+if __name__=='__main__':
+ port=int(os.environ.get('PORT',5000))
+ app.run(host='0.0.0.0',port=port,debug=False)
